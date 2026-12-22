@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oche 501 darts scorer</title>
+<meta name="description" content="Score 501 darts for one to four players by keypad, dart by dart, or by voice.">
+<meta name="theme-color" content="#0e100f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Oche 501">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e100f;--pn:#181c1a;--p2:#202523;--ln:#2c332f;--ink:#f3f0e7;--mu:#9ba59f;--red:#e5383b;--grn:#1f9d62}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.n{font-family:'Barlow Condensed',Barlow,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--p2);border:1px solid var(--ln);border-radius:12px;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+[hidden]{display:none!important}
+.mu{color:var(--mu)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid var(--ln);text-align:right}td:first-child,th:first-child{text-align:left;color:var(--mu);font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--bg:#07080b;--pn:#111318;--p2:#1b1e25;--ln:#272b34;--ink:#f7f5ef;--mu:#9aa0ab;--red:#e8202a;--grn:#17a45b;--gold:#f0c24b}
+body{background:radial-gradient(110% 55% at 50% -12%,#3a3f4b 0%,#14161c 42%,#07080b 72%) fixed,#07080b}
+.wm{display:flex;flex-direction:column;line-height:.82}
+.wm h1{font:italic 800 34px/.85 'Barlow Condensed',sans-serif;letter-spacing:.5px;text-transform:uppercase}
+.wm h1 em{font-style:inherit;color:var(--red)}
+.wm small{font:700 11px/1.2 'Barlow Condensed',sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-top:4px}
+#legInfo{font:600 13px/1.2 'Barlow Condensed',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--ink);background:#ffffff10;border:1px solid #ffffff1c;border-radius:999px;padding:5px 10px}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:30px;letter-spacing:.5px}
+.brand svg{width:34px;height:34px;flex:none}
+.top .mu{font-size:14px;text-align:right}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#111"/><circle cx="20" cy="20" r="16" fill="none" stroke="#e5383b" stroke-width="3" stroke-dasharray="4.2 4.2"/><circle cx="20" cy="20" r="11" fill="none" stroke="#1f9d62" stroke-width="3" stroke-dasharray="2.9 2.9"/><circle cx="20" cy="20" r="4" fill="#1f9d62"/><circle cx="20" cy="20" r="1.8" fill="#e5383b"/></svg>
+    <div class="wm"><h1>Oche <em>501</em></h1><small>Championship Night</small></div>
+  </div>
+  <div class="mu" id="legInfo"></div>
+</header>
+
+<!-- SETUP -->
+<style>
+.hero{background:radial-gradient(80% 120% at 85% 0%,#ff5a50 0%,#e8202a 35%,#7d0a10 100%);box-shadow:0 20px 60px #e8202a33;color:#fff;border-radius:20px;padding:22px 18px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero h2{font:italic 800 58px/.9 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.hero p{margin:6px 0 0;max-width:30ch;opacity:.92}
+.hero svg{position:absolute;right:-50px;top:-30px;width:210px;opacity:.28}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h3{font-size:22px;margin-bottom:10px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;padding:6px 0}
+.f label{color:var(--mu)}
+.f input[type=text],.f select{width:100%;font-size:16px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;min-height:44px}
+.sw{appearance:none;width:52px;height:30px;border-radius:30px;background:var(--ln);position:relative;cursor:pointer;justify-self:start;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw:checked{background:var(--grn)}.sw:checked::after{left:25px}
+.go{width:100%;text-transform:uppercase;letter-spacing:1px;font-style:italic;background:linear-gradient(180deg,#22c06e,#12884a);box-shadow:0 8px 30px #17a45b44;border:0;color:#fff;font-size:22px;font-family:'Barlow Condensed',sans-serif;font-weight:700;min-height:58px;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi{background:var(--bg);border-radius:12px;padding:10px}
+.kpi b{display:block;font-size:30px;font-family:'Barlow Condensed',sans-serif;line-height:1}
+.kpi span{font-size:13px;color:var(--mu)}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hist{list-style:none;margin:12px 0 0;padding:0}
+.ex{margin:0;padding-left:18px;font-family:'Barlow Condensed',sans-serif;font-size:19px}
+.hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--ln)}
+.hist .bar{grid-column:1/-1;height:6px;border-radius:6px;background:var(--bg);overflow:hidden}
+.hist .bar i{display:block;height:100%;background:var(--grn)}
+.hist .w{color:var(--grn);font-weight:600}.hist .l{color:var(--red);font-weight:600}
+</style>
+<section id="setup" hidden>
+  <div class="hero">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#fff"><circle cx="100" cy="100" r="95" stroke-width="10" stroke-dasharray="15 15"/><circle cx="100" cy="100" r="62" stroke-width="10" stroke-dasharray="10 10"/><circle cx="100" cy="100" r="16" stroke-width="8"/></g></svg>
+    <h2>Walk on.</h2>
+    <p>Up to four players on the oche. Call your darts out loud and the caller does the rest.</p>
+  </div>
+  <div class="card">
+    <h3>New match</h3>
+    <div class="f"><label for="me">Player 1 name</label><input type="text" id="me" maxlength="16"></div>
+    <div class="f"><label for="np">Players</label><select id="np"><option value="1">Just me (practice)</option><option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option></select></div>
+    <div class="f" id="r1"><label for="n1">Player 2 name</label><input type="text" id="n1" maxlength="16"></div>
+    <div class="f" id="r2"><label for="n2">Player 3 name</label><input type="text" id="n2" maxlength="16"></div>
+    <div class="f" id="r3"><label for="n3">Player 4 name</label><input type="text" id="n3" maxlength="16"></div>
+    <div class="f"><label for="legs">Match length</label><select id="legs"><option value="1">Single leg</option><option value="2">First to 2 legs</option><option value="3">First to 3 legs</option><option value="5">First to 5 legs</option></select></div>
+    <div class="f"><label for="dout">Double out</label><input type="checkbox" class="sw" id="dout"></div>
+    <div class="f" id="fRow"><label for="first">Throws first</label><select id="first"></select></div>
+    <div class="f"><label for="speak">Caller reads out scores</label><input type="checkbox" class="sw" id="speak"></div>
+    <button class="go" data-a="start">Start 501</button>
+  </div>
+  <div class="card" id="installCard" hidden>
+    <h3>Put it on your home screen</h3>
+    <p class="mu" id="installTxt" style="margin:0"></p>
+    <button id="installBtn" data-a="install" class="go" style="font-size:19px;min-height:48px" hidden>Install Oche 501</button>
+  </div>
+  <div class="card">
+    <h3>Score by voice</h3>
+    <p class="mu" style="margin:0 0 8px">Tap Talk during a match and call each visit with the player's name. Oche 501 says back what it recorded and who throws next.</p>
+    <ul class="ex">
+      <li>"Alex, two 20s and a 5"</li><li>"Greg got a 45"</li><li>"Peter, triple 17 and two 2s"</li><li>"Greg bust" · "Undo" · "Correction, Alex 60"</li>
+    </ul>
+    <p class="note" id="voiceNote"></p>
+  </div>
+  <div class="card">
+    <h3>Your lifetime</h3>
+    <div class="kpis" id="life"></div>
+    <ul class="hist" id="hist"></ul>
+  </div>
+</section>
+
+<!-- GAME -->
+<style>
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.pc{position:relative;background:linear-gradient(180deg,#16181e,#0c0d11);border:1px solid #2a2e38;border-radius:16px;padding:12px 14px;transition:border-color .2s,box-shadow .2s;overflow:hidden}
+.pc::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:#2a2e38}
+.pc.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 10px 40px #e8202a40;background:radial-gradient(120% 80% at 50% 0%,#3a1418,#0c0d11 70%)}
+.pc.on::before{background:var(--red)}
+.pc.on .pn>span:first-child::before{content:'\25B6  ';color:var(--red);font-size:.8em}
+.pn{display:flex;justify-content:space-between;gap:6px;font:700 18px/1.2 'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase}
+.pn>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn .lg{color:var(--grn);letter-spacing:2px;font-size:14px;flex:none}
+.rem{font-size:clamp(64px,19vw,110px);font-weight:800;font-style:italic;line-height:.95;margin:4px 0;letter-spacing:-1px}
+.pc.on .rem{text-shadow:0 0 30px #ffffff40}
+.pc:not(.on) .rem{color:var(--mu)}
+.meta{font-size:14px;color:var(--mu)}.meta b{color:var(--ink);font-weight:600}
+.co{margin-top:6px;min-height:24px;font-family:'Barlow Condensed',sans-serif;font-size:19px;color:var(--gold);font-weight:700;letter-spacing:1px}
+.board.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:700px){.board.many{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}}
+.board.many .pc{padding:10px 12px;border-radius:16px}
+.board.many .pn{font-size:15px}
+.board.many .pn .lg{letter-spacing:1px;font-size:12px}
+.board.many .rem{font-size:clamp(46px,13vw,76px)}
+.board.many .meta{font-size:13px}
+.board.many .co{font-size:17px;min-height:22px}
+.entry{display:flex;align-items:center;gap:10px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:6px 8px 6px 14px;margin-bottom:10px;min-height:60px}
+.entry .val{font-size:40px;font-weight:700;flex:1}
+.chips{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.chip{background:var(--p2);border-radius:8px;padding:4px 10px;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:600}
+.chip.t{background:var(--red);color:#fff}.chip.d{background:var(--grn);color:#fff}
+.seg{display:inline-flex;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:none;min-height:38px;padding:0 14px;border-radius:9px;font-weight:600}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.keys button{min-height:58px;font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:600}
+.keys .ok{background:linear-gradient(180deg,#22c06e,#12884a);border-color:var(--grn);color:#fff}
+.quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.quick button{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:600;min-height:46px}
+.quick .bust{color:var(--red)}
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.mods button{font-weight:600;font-size:17px}
+.mods button.on[data-m="1"]{background:var(--ink);color:var(--bg)}
+.mods button.on[data-m="2"]{background:var(--grn);border-color:var(--grn);color:#fff}
+.mods button.on[data-m="3"]{background:var(--red);border-color:var(--red);color:#fff}
+.dg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.dg button{min-height:52px;font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:600}
+.dg .wide{grid-column:span 1;font-size:18px}
+.voice{display:flex;gap:8px;margin:12px 0}
+.voice input{flex:1;font-size:16px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;min-height:48px}
+.mic{flex:none;display:flex;align-items:center;gap:6px;padding:0 14px;background:var(--pn);font-weight:600}
+.mic svg{width:22px;height:22px}
+.mic.on{background:var(--red);border-color:var(--red);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #e5383b33}}
+.heard{font-size:14px;color:var(--mu);min-height:21px;margin-top:-6px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.log{list-style:none;padding:0;margin:0}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.log .bust{color:var(--red)}.log .out{color:var(--grn);font-weight:600}
+details summary{cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.note{font-size:13px;color:var(--mu);margin:8px 0 0}
+</style>
+<section id="game" hidden>
+  <div class="board" id="board"></div>
+  <div class="row">
+    <div class="seg" role="group" aria-label="Input mode">
+      <button data-a="mode" data-v="total" id="mTotal">Visit total</button>
+      <button data-a="mode" data-v="darts" id="mDarts">Dart by dart</button>
+    </div>
+    <div style="display:flex;gap:6px"><button data-a="mute" id="muteBtn" style="padding:0 12px" aria-pressed="true">Caller on</button><button data-a="undo" style="padding:0 16px">Undo</button></div>
+  </div>
+  <div class="entry" id="entry"></div>
+  <div id="pad"></div>
+  <div class="voice">
+    <button class="mic" id="mic" data-a="mic" aria-label="Talk to score" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLbl">Talk</span></button>
+    <input id="say" type="text" enterkeyhint="go" autocomplete="off" placeholder="Type or dictate: Alex, two 20s and a 5" aria-label="Type or dictate a score">
+  </div>
+  <div class="heard" id="heard" aria-live="polite"></div>
+  <p class="note" id="voiceTip" hidden></p>
+  <div class="card">
+    <h3>This leg</h3>
+    <ul class="log" id="log"></ul>
+  </div>
+  <div class="card">
+    <details id="statsBox"><summary>Match stats</summary><div id="mstats" class="scroll"></div>
+    <p class="note">Trebles, doubles and bulls count darts entered one by one, by tap or voice. Checkout rate is legs won from visits that started on a finish.</p></details>
+  </div>
+  <div class="acts"><button data-a="quit">End match</button><button data-a="setup">Setup</button></div>
+</section>
+
+<!-- OVER -->
+<style>
+.win{background:radial-gradient(80% 120% at 50% 0%,#3fe08f,#17a45b 40%,#0b5a31);box-shadow:0 20px 60px #17a45b44;color:#fff;border-radius:20px;padding:22px 18px;margin-bottom:14px}
+.win h2{font:italic 800 56px/.9 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.win p{margin:6px 0 0;opacity:.92}
+</style>
+<section id="over" hidden>
+  <div class="win"><h2 id="winT"></h2><p id="winS"></p></div>
+  <div class="card"><h3>Match stats</h3><div id="ostats" class="scroll"></div></div>
+  <div class="acts"><button data-a="rematch" style="background:var(--red);border-color:var(--red);color:#fff;font-weight:600">Rematch</button><button data-a="undo">Undo last visit</button></div>
+  <button data-a="setup" style="width:100%">Back to setup</button>
+</section>
+
+<!-- DIALOG + TOAST -->
+<style>
+.dlg{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:20px;z-index:9}
+.dlg>div{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:18px;width:min(380px,100%)}
+.dlg h3{font-size:26px;margin-bottom:12px}
+.dlg .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dlg .opts button{min-height:60px;font-size:24px;font-family:'Barlow Condensed',sans-serif;font-weight:600}
+.fx{position:fixed;inset:0;z-index:20;display:grid;place-content:center;gap:10px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 42%,#e8202ad9,#07080bf5 62%);animation:fxin .3s ease-out;cursor:pointer}
+.fx b{font:italic 800 clamp(92px,30vw,230px)/.85 'Barlow Condensed',sans-serif;color:#fff;letter-spacing:-2px;text-shadow:0 0 50px #ffffff80,0 8px 0 #0007;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.fx span{font:700 clamp(18px,5vw,28px)/1.2 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:3px;color:#fff}
+.fx.win{background:radial-gradient(circle at 50% 42%,#17a45bdd,#07080bf5 62%)}
+.fx.ton{background:radial-gradient(circle at 50% 42%,#e8202a99,#07080bdd 62%)}
+.fx.intro{background:radial-gradient(70% 50% at 50% 30%,#ffffff26,#07080bf7 70%)}
+.fx.intro b{font-size:clamp(64px,18vw,140px)}
+@keyframes fxin{from{opacity:0}to{opacity:1}}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:10;max-width:90vw;text-align:center}
+</style>
+<div class="dlg" id="dlg" hidden><div><h3 id="dlgT"></h3><div class="opts" id="dlgO"></div><button data-a="dlgX" style="width:100%;margin-top:10px">Cancel</button></div></div>
+<div class="toast" id="toast" hidden></div>
+<div class="fx" id="fx" hidden data-a="fxX"><b id="fxBig"></b><span id="fxSub"></span></div>
+
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IMPOSSIBLE=new Set([163,166,169,172,173,175,176,178,179]);
+const BOGEY=new Set([159,162,163,165,166,168,169]);
+
+/* ---------- storage ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let games=LS.get('oche-games',[]);
+let db=null,uid=null;
+
+/* ---------- state ---------- */
+const DEFNAMES=['Player 2','Player 3','Player 4'];
+function normCfg(c){
+  c=Object.assign({},c);
+  if(c.np==null&&'guest' in c)c.np=c.guest?2:1;
+  if(c.guestName!=null&&!Array.isArray(c.names))c.names=[c.guestName,DEFNAMES[1],DEFNAMES[2]];
+  delete c.guest;delete c.guestName;
+  c.np=Math.min(4,Math.max(1,Math.round(+c.np)||2));
+  c.names=Array.isArray(c.names)?c.names.slice(0,3):[];
+  for(let i=0;i<3;i++)if(typeof c.names[i]!=='string')c.names[i]=DEFNAMES[i];
+  c.first=+c.first||0;if(c.first<0||c.first>=c.np)c.first=0;
+  if(c.speak==null)c.speak=true;
+  return c;
+}
+const defCfg=()=>normCfg(Object.assign({me:'Player 1',legs:1,dout:true,first:0,mode:'total',speak:true},LS.get('oche-cfg',{})));
+let S={screen:'setup',cfg:defCfg(),game:null};
+const nameOf=(c,i)=>i===0?((c.me||'').trim()||'Player 1'):((c.names[i-1]||'').trim()||'Player '+(i+1));
+
+/* ---------- checkout suggestions ---------- */
+const SET=[];for(let n=20;n>=1;n--)SET.push({l:'T'+n,v:3*n});SET.push({l:'25',v:25});for(let n=20;n>=1;n--)SET.push({l:''+n,v:n});
+const PREF=[20,16,18,12,10,8,25,19,14,17,6,15,13,4,11,9,7,5,3,2,1];
+const DBL=PREF.map(n=>n===25?{l:'Bull',v:50}:{l:'D'+n,v:2*n});
+const coC={};
+function checkout(r,n,dout){
+  const k=r+'|'+n+'|'+dout;if(k in coC)return coC[k];
+  return coC[k]=findCo(r,n,dout);
+}
+function findCo(r,n,dout){
+  if(n<1)return null;
+  if(dout?(r<2||r>170):(r<1||r>180))return null;
+  const F=dout?DBL:[...SET,...DBL];
+  for(const f of F)if(f.v===r)return[f.l];
+  if(n<2)return null;
+  for(const f of F)for(const a of SET)if(a.v+f.v===r)return[a.l,f.l];
+  if(n<3)return null;
+  for(const f of F)for(const a of SET){const b=r-f.v-a.v;if(b<=0)continue;const s=SET.find(x=>x.v===b);if(s)return[a.l,s.l,f.l]}
+  return null;
+}
+
+/* ---------- game helpers ---------- */
+const G=()=>S.game;
+const leg=()=>G().legs[G().legs.length-1];
+const rem=(p,L=leg())=>G().start-L.visits.filter(v=>v.p===p&&!v.bust).reduce((a,v)=>a+v.pts,0);
+const legsWon=(g,p)=>g.legs.filter(l=>l.winner===p).length;
+const winner=g=>{const L=g.legs.slice().reverse().find(l=>l.winner!=null);let w=L?L.winner:0;g.players.forEach((_,i)=>{if(legsWon(g,i)>legsWon(g,w))w=i});return w};
+const fin=(r,dout)=>dout?(r>1&&r<=170&&!BOGEY.has(r)):(r>0&&r<=180&&!IMPOSSIBLE.has(r));
+const pend=()=>G().darts.reduce((a,d)=>a+d.m*d.n,0);
+const dl=d=>d.n===0?'Miss':d.n===25?(d.m===2?'Bull':'25'):(d.m===3?'T':d.m===2?'D':'')+d.n;
+
+function newGame(first){
+  const c=S.cfg;
+  const players=[{name:nameOf(c,0),me:true}];
+  for(let i=1;i<c.np;i++)players.push({name:nameOf(c,i)});
+  const f=players.length>1?((first??+c.first)%players.length):0;
+  S.game={id:Date.now().toString(36),t:Date.now(),players,start:501,legsTo:+c.legs,dout:!!c.dout,legs:[{visits:[],starter:f,winner:null}],turn:f,first:f,entry:'',darts:[],mod:1,done:false};
+  S.screen='game';render();introMatch();
+}
+
+function commit(v){
+  const g=G(),L=leg();
+  v.p=g.turn;v.start=rem(g.turn);L.visits.push(v);
+  g.entry='';g.darts=[];g.mod=1;
+  if(v.out){
+    L.winner=g.turn;
+    if(legsWon(g,g.turn)>=g.legsTo){g.done=true;S.screen='over';save(g);render();announce(v);return}
+    const st=(L.starter+1)%g.players.length;
+    g.legs.push({visits:[],starter:st,winner:null});g.turn=st;
+  }else{
+    g.turn=(g.turn+1)%g.players.length;
+  }
+  render();announce(v);
+}
+
+function submitTotal(n){
+  const g=G();if(g.done)return;
+  if(!Number.isFinite(n))return;
+  if(g.darts.length)return toast('Finish the darts you started, or Undo them');
+  if(n>180||IMPOSSIBLE.has(n))return toast(`${n} isn't possible with three darts`);
+  const r=rem(g.turn),after=r-n;
+  if(after<0||(g.dout&&after===1))return commit({pts:0,darts:3,bust:true});
+  if(after===0){
+    if(!fin(r,g.dout))return commit({pts:0,darts:3,bust:true});
+    const md=(checkout(r,3,g.dout)||[0,0,0]).length;
+    if(md>=3)return commit({pts:n,darts:3,out:true});
+    return ask(`Checked out ${n}! Darts used?`,[1,2,3].filter(x=>x>=md),d=>commit({pts:n,darts:d,out:true}));
+  }
+  commit({pts:n,darts:3});
+}
+
+function addDart(m,n){
+  const g=G();if(g.done)return true;
+  if(n===0)m=1;if(n===25&&m===3)m=1;
+  g.darts.push({m,n});
+  const sum=pend(),after=rem(g.turn)-sum,list=g.darts.slice();
+  if(after<0||(g.dout&&after===1)||(after===0&&g.dout&&m!==2)){commit({pts:0,darts:list.length,bust:true,list});return true}
+  if(after===0){commit({pts:sum,darts:list.length,out:true,list});return true}
+  if(list.length===3){commit({pts:sum,darts:3,list});return true}
+  g.mod=1;return false;
+}
+function endVisit(){const g=G();if(!g.darts.length)return;while(!addDart(1,0));}
+function bustNow(){const g=G();if(g.done)return;commit({pts:0,darts:3,bust:true,list:g.darts.length?g.darts.slice():undefined})}
+
+function undo(){
+  const g=G();if(!g)return;
+  if(g.darts.length){g.darts.pop();return render()}
+  if(g.entry){g.entry='';return render()}
+  let L=leg();
+  if(!L.visits.length&&g.legs.length>1){g.legs.pop();L=leg()}
+  const v=L.visits.pop();if(!v)return toast('Nothing to undo');
+  if(v.out)L.winner=null;
+  g.turn=v.p;g.done=false;S.screen='game';render();
+}
+
+/* ---------- stats ---------- */
+function stats(g,p){
+  const s={pts:0,darts:0,f9p:0,f9d:0,hi:0,t180:0,t140:0,t100:0,hiOut:0,outs:0,chances:0,tr:0,db:0,bull:0,legs:legsWon(g,p),best:0};
+  for(const L of g.legs){let k=0,ld=0;
+    for(const v of L.visits){if(v.p!==p)continue;
+      const sc=v.bust?0:v.pts;s.darts+=v.darts;ld+=v.darts;s.pts+=sc;
+      if(k<3){s.f9p+=sc;s.f9d+=v.darts}k++;
+      if(sc>s.hi)s.hi=sc;if(sc===180)s.t180++;else if(sc>=140)s.t140++;else if(sc>=100)s.t100++;
+      if(fin(v.start,g.dout))s.chances++;
+      if(v.out){s.outs++;if(v.pts>s.hiOut)s.hiOut=v.pts;if(!s.best||ld<s.best)s.best=ld}
+      if(v.list)for(const d of v.list){if(d.n===25)s.bull++;else if(d.m===3)s.tr++;else if(d.m===2)s.db++;if(d.n===25&&d.m===2)s.db++}
+    }}
+  return s;
+}
+const avg=s=>s.darts?s.pts/s.darts*3:0;
+const f9=s=>s.f9d?s.f9p/s.f9d*3:0;
+const ROWS=[['3-dart average',s=>avg(s).toFixed(1)],['First 9 average',s=>f9(s).toFixed(1)],['Legs won',s=>s.legs],['Highest visit',s=>s.hi||'–'],['180s',s=>s.t180],['140+',s=>s.t140],['100+',s=>s.t100],['Checkout rate',s=>s.chances?Math.round(s.outs/s.chances*100)+'%':'–'],['Highest checkout',s=>s.hiOut||'–'],['Best leg (darts)',s=>s.best||'–'],['Darts thrown',s=>s.darts],['Trebles',s=>s.tr],['Doubles',s=>s.db],['Bulls (25/50)',s=>s.bull]];
+function statsTable(g){
+  const ss=g.players.map((_,i)=>stats(g,i)),fs=g.players.length>2?16:19;
+  return `<table><thead><tr><th></th>${g.players.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${ROWS.map(([l,f])=>`<tr><td>${l}</td>${ss.map(s=>`<td class="n" style="font-size:${fs}px">${f(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- saving ---------- */
+function rec(g){
+  const n=g.players.length,lg=g.players.map((_,i)=>legsWon(g,i));
+  return{id:g.id,t:g.t,me:g.players[0].name,opp:n>1?g.players.slice(1).map(p=>p.name).join(', '):null,won:n>1?winner(g)===0:true,lf:lg[0],la:n>1?Math.max(...lg.slice(1)):0,s:stats(g,0),o:n>1?stats(g,1):null,np:n};
+}
+async function save(g){
+  const r=rec(g);games=[r,...games.filter(x=>x.id!==r.id)].sort((x,y)=>y.t-x.t).slice(0,300);LS.set('oche-games',games);
+  if(db&&uid){try{await db.doc('data/users/'+uid+'/'+r.id).set(r)}catch{}}
+}
+
+
+/* ---------- voice ---------- */
+const WN={zero:0,nought:0,oh:0,one:1,won:1,two:2,to:2,too:2,three:3,four:4,for:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fourty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const SAFEWN=new Set(['to','too','for','won','oh']);
+function numberize(t){
+  const out=[];let cur=null;const flush=()=>{if(cur!==null){out.push(cur);cur=null}};
+  for(const w of t.split(/\s+/).filter(Boolean)){
+    if(/^\d+$/.test(w)){flush();out.push(+w);continue}
+    if(w==='hundred'){cur=(cur===null?1:cur)*100;continue}
+    if(w==='and'&&cur!==null&&cur>=100)continue;
+    if(w in WN&&!SAFEWN.has(w)){const v=WN[w];
+      if(cur===null)cur=v;
+      else if(v<10&&cur>=20&&cur%10===0)cur+=v;
+      else if(v>=10&&cur>=100&&cur%100===0)cur+=v;
+      else if(v<10&&cur>=100&&cur%10===0&&cur%100!==0)cur+=v;
+      else{flush();cur=v}
+      continue}
+    flush();out.push(w);
+  }
+  flush();return out;
+}
+const PLW={ones:'one',twos:'two',threes:'three',fours:'four',fives:'five',sixes:'six',sevens:'seven',eights:'eight',nines:'nine',tens:'ten',elevens:'eleven',twelves:'twelve',thirteens:'thirteen',fourteens:'fourteen',fifteens:'fifteen',sixteens:'sixteen',seventeens:'seventeen',eighteens:'eighteen',nineteens:'nineteen',twenties:'twenty',tops:'top'};
+const STOPNAMES=new Set(['me','i','a','an','it','on','no','yes','one','two','to','too','for','the','and','miss','bull','bust','player','guest','you','he','she','they','got','hit']);
+function findPlayer(t,g){
+  let best=null;
+  g.players.forEach((p,i)=>{
+    const nm=p.name.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();if(!nm)return;
+    const keys=[nm];const first=nm.split(' ')[0];
+    if(first!==nm&&/[a-z]/.test(first)&&first.length>1&&!STOPNAMES.has(first))keys.push(first);
+    for(const k of keys){
+      if(STOPNAMES.has(k)||!/[a-z]/.test(k))continue;
+      const re=new RegExp(' '+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'s? ','g');
+      if(re.test(t)){if(!best||k.length>best.k.length)best={i,k,re};break}
+    }
+  });
+  return best?{i:best.i,t:t.replace(best.re,' ')}:null;
+}
+/* Turn a spoken or typed call into {kind, player, darts, total, fix}.
+   kind: undo | bust | next | total | darts | none */
+function parseCall(raw,g){
+  const r={raw:String(raw||'').trim(),kind:'none',player:null,fix:false};
+  let t=' '+r.raw.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ')+' ';
+  const FIX=/ (correction|no wait|wait no|actually|sorry|my bad|change that|fix that|that was wrong|no no|instead) /g;
+  if(FIX.test(t)){r.fix=true;t=t.replace(FIX,' ')}
+  const UNDO=/ (undo|undo that|go back|scratch that|take that back|delete that|cancel that|remove that|back one) /g;
+  let undoWord=false;if(UNDO.test(t)){undoWord=true;t=t.replace(UNDO,' ')}
+  const pm=g&&findPlayer(t,g);if(pm){r.player=pm.i;t=pm.t}
+  if(/ (bust|busts|busted|burst|bursts|bussed) /.test(t)){r.kind='bust';if(undoWord)r.fix=true;return r}
+  if(/ (next|end visit|thats it|done|next player) /.test(t)&&!/\d| (one|two|three|four|five|six|seven|eight|nine|ten|twenty|miss|bull|treble|triple|double|single)/.test(t)){r.kind=undoWord?'undo':'next';return r}
+  t=t.replace(/ (no score|nothing|zero score) /g,' 0 ')
+     .replace(/ a pair of /g,' two ').replace(/ pair of /g,' two ').replace(/ couple of /g,' two ').replace(/ a couple /g,' two ')
+     .replace(/ ton /g,' hundred ').replace(/ a hundred /g,' hundred ')
+     .replace(/ (\d+)s /g,' $1 __pl ')
+     .replace(/ ([a-z]+) /g,(m,w)=>PLW[w]?` ${PLW[w]} __pl `:m).replace(/ ([a-z]+) /g,(m,w)=>PLW[w]?` ${PLW[w]} __pl `:m)
+     .replace(/ double tops? /g,' __D 20 ')
+     .replace(/ (outer bulls|single bulls) /g,' __S 25 __pl ').replace(/ (outer bull|single bull|outer) /g,' __S 25 ')
+     .replace(/ (bullseyes|bulls eyes|double bulls|inner bulls) /g,' __D 25 __pl ').replace(/ (bullseye|bulls eye|double bull|inner bull) /g,' __D 25 ')
+     .replace(/ bulls /g,' __D 25 __pl ').replace(/ bull /g,' __D 25 ')
+     .replace(/ (treble|triple|trouble|tribble|trebles|triples|trip|tripple) /g,' __T ').replace(/ t(?=\d)/g,' __T ')
+     .replace(/ (double|doubles|dub|dubs) /g,' __D ').replace(/ d(?=\d)/g,' __D ')
+     .replace(/ (single|singles) /g,' __S ').replace(/ s(?=\d)/g,' __S ')
+     .replace(/ (misses) /g,' __S 0 __pl ').replace(/ (miss|missed|mist|outside|wire|bounce out|bounced out|bouncer|off the board) /g,' __S 0 ');
+  t=t.replace(/ (got|gets|hit|hits|threw|throws|throw|scored|scores|score|with|then|a|an|the|of|is|was|that|his|her|their|for|he|she|they|it|just|and then|plus|um|uh|so|okay|ok|on|in|at|shot|shoots) /g,' ').replace(/ (got|gets|hit|hits|threw|throws|throw|scored|scores|score|with|then|a|an|the|of|is|was|that|his|her|their|for|he|she|they|it|just|plus|um|uh|so|okay|ok|on|in|at|shot|shoots) /g,' ');
+  let tk=numberize(t);
+  for(let i=0;i<tk.length;i++){
+    if(tk[i]!=='__pl')continue;
+    let j=i-1;if(typeof tk[j]!=='number')continue;
+    let k=j-1;if(/^__[TDS]$/.test(tk[k]))k--;
+    if(typeof tk[k]==='number'&&(tk[k]===2||tk[k]===3))tk[k]={rep:tk[k]};
+  }
+  tk=tk.filter(x=>x!=='__pl');
+  let m=1,rep=1,marked=false,nums=0,big=[];const darts=[];
+  for(const x of tk){
+    if(x==='__T'){m=3;marked=true}
+    else if(x==='__D'){m=2;marked=true}
+    else if(x==='__S'){m=1;marked=true}
+    else if(x&&typeof x==='object'){rep=x.rep;marked=true}
+    else if(typeof x==='number'){
+      nums++;
+      let d=null;
+      if(x>=0&&x<=20)d={m:x===0?1:m,n:x};
+      else if(x===25)d={m:m===2?2:1,n:25};
+      else if(x===50&&m===1)d={m:2,n:25};
+      if(d)for(let q=0;q<rep;q++)darts.push(d);else big.push(x);
+      m=1;rep=1;
+    }
+  }
+  if(!marked&&nums===1){
+    r.kind='total';r.total=tk.find(x=>typeof x==='number');
+    if(r.total===50)r.total=50;
+    return r;
+  }
+  if(big.length&&darts.length){r.err='mixed';return r}
+  if(big.length){r.kind='total';r.total=big[0];if(big.length>1)r.err='mixed';return r}
+  if(darts.length>3){r.err='toomany';r.darts=darts;return r}
+  if(darts.length){r.kind='darts';r.darts=darts;return r}
+  if(undoWord||r.fix){r.kind='undo';return r}
+  return r;
+}
+
+/* the caller: reads out scores like a stage referee */
+const ORD=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth'];
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function numWords(n){n=Math.round(n);if(n<20)return ONES[n];if(n<100)return TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:'');const h=Math.floor(n/100),r=n%100;return ONES[h]+' hundred'+(r?' and '+numWords(r):'')}
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+let callerVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();callerVoice=vs.find(v=>/en-GB/i.test(v.lang)&&/daniel|arthur|george|male|oliver/i.test(v.name))||vs.find(v=>/en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch{}}
+if('speechSynthesis' in window){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch{}}
+function speak(txt){
+  if(!S.cfg.speak||!('speechSynthesis' in window)||!txt)return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(txt);if(callerVoice){u.voice=callerVoice;u.lang=callerVoice.lang}else u.lang='en-GB';
+    u.rate=.98;u.pitch=.9;
+    speaking=true;pauseRec();
+    const done=()=>{if(!speaking)return;speaking=false;if(wantListen)setTimeout(recStart,250)};
+    u.onend=done;u.onerror=done;setTimeout(done,Math.min(9000,1500+txt.length*90));
+    speechSynthesis.speak(u);
+  }catch{speaking=false}
+}
+function say(txt){$('#heard').textContent=txt;speak(txt)}
+let fxT=null;
+function fx(big,sub,ms,kind){const e=$('#fx');$('#fxBig').textContent=big;$('#fxSub').textContent=sub||'';e.className='fx '+(kind||'');e.hidden=false;clearTimeout(fxT);fxT=setTimeout(()=>e.hidden=true,ms||2000)}
+function turnCall(g){
+  if(g.done)return'';const p=g.players[g.turn],r=rem(g.turn);
+  if(fin(r,g.dout)&&r<=170)return` ${p.name}, you require ${numWords(r)}.`;
+  return g.players.length>1?` ${p.name} to throw.`:'';
+}
+function announce(v){
+  const g=G();if(!g)return;$('#heard').textContent=describeVisit(g);
+  const nm=g.players[v.p].name;let t;
+  if(v.out){
+    const n=g.legs.filter(l=>l.winner!=null).length;
+    if(g.done){t=`Game shot, and the match, ${nm}!`;fx('GAME SHOT',`${nm} wins the match · ${v.pts} checkout`,3400,'win')}
+    else{const nx=g.players[g.turn].name;t=`Game shot, and the ${ORD[n]||'next'} leg, ${nm}! ${ORD[n+1]?cap(ORD[n+1])+' leg. ':''}${nx} to throw first. Game on!`;fx('GAME SHOT',`${nm} takes the ${ORD[n]||''} leg · ${v.pts} checkout`,2800,'win')}
+  }else if(v.bust){t='No score.'+turnCall(g)}
+  else{
+    t=(v.pts===180?'One hundred and eighty!':v.pts===0?'No score.':cap(numWords(v.pts))+(v.pts>=100?'!':'.'))+turnCall(g);
+    if(v.pts===180)fx('180',nm,2800,'max');else if(v.pts>=140)fx(String(v.pts),nm,1500,'ton');
+  }
+  speak(t);
+}
+function introMatch(){
+  const g=G();if(!g)return;const names=g.players.map(p=>p.name),first=g.players[g.turn].name;
+  if(names.length>1){fx('GAME ON',names.join('  vs  '),2600,'intro');speak(`Ladies and gentlemen, ${names.join(', versus, ')}! ${g.legsTo>1?'First to '+numWords(g.legsTo)+' legs. ':''}${first} to throw first. Game on!`)}
+  else{fx('GAME ON',`${first} · practice`,1800,'intro');speak(`${first}, practice leg. Game on!`)}
+}
+const visitCount=g=>g.legs.reduce((a,l)=>a+l.visits.length,0);
+function lastV(g){for(let i=g.legs.length-1;i>=0;i--){const v=g.legs[i].visits.at(-1);if(v)return v}return null}
+function nextLine(g){
+  if(g.done)return'';
+  const p=g.players[g.turn],r=rem(g.turn),co=checkout(r,3,g.dout);
+  return g.players.length>1?` ${p.name} to throw, ${r} left.`:'';
+}
+function describeVisit(g){
+  const v=lastV(g);if(!v)return'';
+  const nm=g.players[v.p].name,ds=v.list?' ('+v.list.map(dl).join(', ')+')':'';
+  if(g.done&&v.out)return`Game shot! ${nm} checks out ${v.pts} and wins the match.`;
+  if(v.out)return`${nm} checks out ${v.pts}${ds}. Leg to ${nm}.`+nextLine(g);
+  if(v.bust)return`${nm} bust${ds}. Still on ${v.start}.`+nextLine(g);
+  return`${nm}, ${v.pts}${ds}. ${v.start-v.pts} left.`+nextLine(g);
+}
+function handleSpeech(input){
+  const alts=(Array.isArray(input)?input:[input]).map(x=>String(x||'').trim()).filter(Boolean);
+  if(!alts.length)return;
+  const g=G();
+  if(!g||S.screen==='setup')return toast('Start a match first');
+  let r=null;
+  for(const a of alts){const p=parseCall(a,g);if(p.kind!=='none'&&!p.err){r=p;break}if(!r)r=p}
+  $('#heard').textContent='Heard: '+r.raw;
+  if(r.err==='toomany')return say(`I heard ${r.darts.length} darts. Call one visit at a time.`);
+  if(r.err)return say(`Sorry, I didn't get that. Try "${g.players[g.turn].name}, triple 20, 5, 1".`);
+  if(r.kind==='none')return say(`Didn't catch a score in "${r.raw}".`);
+  if(r.fix||r.kind==='undo'){
+    if(g.darts.length){g.darts=[];render()}
+    else{if(!visitCount(g))return say('Nothing to undo.');undo()}
+    if(r.kind==='undo')return say('Undone.'+nextLine(G()));
+  }
+  if(g.done)return say(`The match is over. ${g.players[winner(g)].name} won. Say undo to go back.`);
+  const who=g.players[g.turn].name;
+  if(r.player!=null&&r.player!==g.turn)return say(`It's ${who}'s turn, not ${g.players[r.player].name}'s. Say ${who}'s score first, or undo.`);
+  const before=visitCount(g),legs0=g.legs.length;
+  if(r.kind==='bust'){bustNow()}
+  else if(r.kind==='next'){if(!g.darts.length)return say(`${who} to throw.`);endVisit();render()}
+  else if(r.kind==='total'){
+    if(g.darts.length)g.darts=[];
+    g.entry='';submitTotal(r.total);
+    if(!$('#dlg').hidden){say(`Checkout ${numWords(r.total)}! How many darts?`);return}
+  }
+  else if(r.kind==='darts'){
+    g.entry='';
+    let ended=false;for(const d of r.darts){if(addDart(d.m,d.n)){ended=true;break}}
+    if(!ended&&(S.cfg.mode==='total'||g.darts.length>=3||r.player!=null))endVisit();
+    render();
+    if(!ended&&g.darts.length){return say(`${g.darts.map(dl).join(', ')}. ${pend()} so far.`)}
+  }
+}
+
+/* speech recognition (Chrome, Android, Safari on iPhone and Mac) */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let recog=null,wantListen=false,recOn=false,speaking=false,recFails=0;
+function micUI(){const b=$('#mic');if(!b)return;b.classList.toggle('on',wantListen);b.setAttribute('aria-pressed',wantListen?'true':'false');$('#micLbl').textContent=wantListen?'Listening':'Talk'}
+function pauseRec(){if(recog&&recOn){try{recog.abort()}catch{}}}
+function recStart(){
+  if(!SR||!wantListen||recOn||speaking||S.screen==='setup')return;
+  try{
+    recog=new SR();recog.lang=navigator.language||'en-US';recog.interimResults=true;recog.continuous=false;recog.maxAlternatives=3;
+    recog.onresult=e=>{
+      let part='';
+      for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];
+        if(res.isFinal){const alts=[];for(let k=0;k<res.length;k++)alts.push(res[k].transcript);recFails=0;handleSpeech(alts)}
+        else part+=res[0].transcript}
+      if(part)$('#heard').textContent='… '+part;
+    };
+    recog.onerror=e=>{
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){
+        wantListen=false;micUI();
+        $('#heard').textContent=IOS&&STANDALONE?'Voice is blocked in the home screen app on iPhone. Use the keyboard mic in the box below, or open Oche 501 in Safari.':IOS?'Microphone or Siri is off. Turn on Siri, then allow the mic for this site.':'Microphone is blocked. Allow it in the browser settings.';
+      }else if(e.error!=='no-speech'&&e.error!=='aborted'){if(++recFails>4){wantListen=false;micUI();$('#heard').textContent='Voice stopped. Tap Talk to try again.'}}
+    };
+    recog.onend=()=>{recOn=false;if(wantListen&&!speaking)setTimeout(recStart,200)};
+    recog.start();recOn=true;
+  }catch{recOn=false}
+}
+function micClick(){
+  if(!SR)return;
+  wantListen=!wantListen;micUI();
+  if(wantListen){recFails=0;$('#heard').textContent='Listening. Call each visit, like "Alex, two 20s and a 5".';
+    try{if(S.cfg.speak&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance('');speechSynthesis.speak(u)}}catch{}
+    recStart();
+  }else{pauseRec();$('#heard').textContent='Voice off.'}
+}
+
+/* ---------- UI ---------- */
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2200)}
+let dlgCb=null;
+function ask(title,opts,cb){$('#dlgT').textContent=title;$('#dlgO').innerHTML=opts.map(o=>`<button data-a="dlg" data-v="${o}">${o}</button>`).join('');dlgCb=cb;$('#dlg').hidden=false}
+
+function render(){
+  for(const id of['setup','game','over'])$('#'+id).hidden=S.screen!==id;
+  if(S.screen==='setup')rSetup();else if(S.screen==='game')rGame();else rOver();
+  clearTimeout(persistT);persistT=setTimeout(()=>LS.set('oche-state',{screen:S.screen,cfg:S.cfg,game:S.game}),150);
+  keepAwake(S.screen==='game');
+  if(S.screen==='setup'&&wantListen){wantListen=false;pauseRec();micUI()}
+}
+let persistT=null,wl=null;
+async function keepAwake(on){try{if(on&&!wl&&navigator.wakeLock&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake(S.screen==='game');else{if(recOn)pauseRec()}});
+
+function rSetup(){
+  const c=S.cfg;$('#legInfo').textContent='501';
+  for(const[id,v]of[['me',c.me],['n1',c.names[0]],['n2',c.names[1]],['n3',c.names[2]]]){const e=$('#'+id);if(document.activeElement!==e)e.value=v}
+  $('#np').value=c.np;$('#dout').checked=c.dout;$('#legs').value=c.legs;$('#speak').checked=!!c.speak;
+  $('#installCard').hidden=STANDALONE;
+  $('#installTxt').textContent=IOS?'In Safari, tap the Share button, then Add to Home Screen. It opens full screen and works offline.':deferredInstall?'Install it like an app. It opens full screen and works offline.':'In your browser menu, choose Install app or Add to Home screen. It opens full screen and works offline.';
+  $('#installBtn').hidden=!deferredInstall;
+  $('#voiceNote').textContent=!SR?(IOS?'On iPhone, voice needs Safari with Siri turned on. In the home screen app, tap the text box and use the mic on your keyboard instead.':'This browser has no built-in voice. Tap the text box and use your keyboard mic instead.'):(IOS&&STANDALONE?'If Talk doesn\'t work in the home screen app, tap the text box and use the mic on your keyboard, or open Oche 501 in Safari.':IOS?'On iPhone, Siri has to be turned on for voice to work.':'Your browser will ask to use the microphone the first time.');
+  for(let i=1;i<=3;i++)$('#r'+i).hidden=c.np<=i;
+  $('#fRow').hidden=c.np<2;
+  const fs=$('#first'),opts=Array.from({length:c.np},(_,i)=>`<option value="${i}">${esc(i===0&&!(c.me||'').trim()?'You':nameOf(c,i))}</option>`).join('');
+  if(fs.innerHTML!==opts)fs.innerHTML=opts;fs.value=c.first;
+  const g=games,tot=g.reduce((a,r)=>({p:a.p+r.s.pts,d:a.d+r.s.darts}),{p:0,d:0});
+  const vs=g.filter(r=>r.opp),w=vs.filter(r=>r.won).length;
+  const k=[['Matches',g.length],['Win rate',vs.length?Math.round(w/vs.length*100)+'%':'–'],['Career avg',tot.d?(tot.p/tot.d*3).toFixed(1):'–'],['Best avg',g.length?Math.max(...g.map(r=>avg(r.s))).toFixed(1):'–'],['180s',g.reduce((a,r)=>a+r.s.t180,0)],['Top checkout',Math.max(0,...g.map(r=>r.s.hiOut))||'–'],['Trebles',g.reduce((a,r)=>a+r.s.tr,0)],['Doubles',g.reduce((a,r)=>a+r.s.db,0)]];
+  $('#life').innerHTML=k.map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+  const mx=Math.max(60,...g.map(r=>avg(r.s)));
+  $('#hist').innerHTML=g.length?g.slice(0,12).map(r=>{const a=avg(r.s);const d=new Date(r.t);
+    return`<li><span>${r.opp?`vs ${esc(r.opp)} <span class="${r.won?'w':'l'}">${r.won?'W':'L'} ${r.lf}–${r.la}</span>`:'Practice'} <span class="mu">· ${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></span><span class="n" style="font-size:20px">${a.toFixed(1)}</span><span class="bar"><i style="width:${(a/mx*100).toFixed(0)}%"></i></span></li>`}).join(''):'<li class="mu">Finished matches show up here with their average.</li>';
+}
+
+function rGame(){
+  const g=G(),L=leg();
+  $('#legInfo').textContent=`Leg ${g.legs.length}${g.legsTo>1?` · first to ${g.legsTo}`:''}${g.dout?' · double out':''}`;
+  const ps=pend();
+  $('#board').classList.toggle('many',g.players.length>2);
+  $('#board').innerHTML=g.players.map((p,i)=>{
+    const on=i===g.turn,r=rem(i)-(on?ps:0),s=stats(g,i),mine=L.visits.filter(v=>v.p===i),last=mine.at(-1);
+    const co=checkout(r,on?3-g.darts.length:3,g.dout);
+    return`<div class="pc ${on?'on':''}"><div class="pn"><span>${esc(p.name)}</span><span class="lg" aria-label="${legsWon(g,i)} legs">${g.legsTo>1?'●'.repeat(legsWon(g,i))+'○'.repeat(g.legsTo-legsWon(g,i)):''}</span></div>
+      <div class="rem n">${r}</div>
+      <div class="meta">Avg <b>${avg(s).toFixed(1)}</b> · Last <b>${last?(last.bust?'Bust':last.pts):'–'}</b> · Darts <b>${mine.reduce((a,v)=>a+v.darts,0)+(on?g.darts.length:0)}</b></div>
+      <div class="co">${co?co.join(' · '):''}</div></div>`}).join('');
+  $('#muteBtn').textContent=S.cfg.speak?'Caller on':'Caller off';$('#muteBtn').setAttribute('aria-pressed',S.cfg.speak?'true':'false');
+  $('#mic').hidden=!SR;$('#voiceTip').hidden=!!SR&&!(IOS&&STANDALONE);$('#voiceTip').textContent=IOS?'Tip: tap the box, then the mic on your keyboard, and say the visit.':'Tip: tap the box and use your keyboard mic to say the visit.';
+  const mode=S.cfg.mode;
+  $('#mTotal').classList.toggle('on',mode==='total');$('#mDarts').classList.toggle('on',mode==='darts');
+  const cn=d=>d.m===3?'t':d.m===2?'d':'';
+  $('#entry').innerHTML=g.darts.length?`<div class="chips">${g.darts.map(d=>`<span class="chip ${cn(d)}">${dl(d)}</span>`).join('')}<span class="chip" style="background:none">= ${ps}</span></div><button data-a="end" style="padding:0 12px">End visit</button>`
+    :mode==='total'?`<span class="val n">${g.entry||'<span class="mu">0</span>'}</span><span class="mu" style="font-size:14px;padding-right:6px">${esc(g.players[g.turn].name)} to throw</span>`
+    :`<span class="mu">${esc(g.players[g.turn].name)} to throw — dart 1 of 3</span>`;
+  if(mode==='total'){
+    $('#pad').innerHTML=`<div class="quick">${[26,41,45,60,81,85,100,121,140,180].map(n=>`<button data-a="q" data-v="${n}">${n}</button>`).join('')}</div>
+      <div class="quick" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-a="q" data-v="0">No score</button><button class="bust" data-a="bust">Bust</button></div>
+      <div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="k" data-v="${n}">${n}</button>`).join('')}<button data-a="del" aria-label="Delete">⌫</button><button data-a="k" data-v="0">0</button><button class="ok" data-a="enter">Enter</button></div>`;
+  }else{
+    const nums=[];for(let n=1;n<=20;n++)nums.push(n);
+    $('#pad').innerHTML=`<div class="mods">${[[1,'Single'],[2,'Double'],[3,'Treble']].map(([m,l])=>`<button data-a="mod" data-m="${m}" class="${g.mod===m?'on':''}">${l}</button>`).join('')}</div>
+      <div class="dg">${nums.map(n=>`<button data-a="dart" data-v="${n}">${n}</button>`).join('')}<button class="wide" data-a="dart" data-v="25" data-fm="1">25</button><button class="wide" data-a="dart" data-v="25" data-fm="2" style="color:var(--red)">Bull</button><button class="wide" data-a="dart" data-v="0">Miss</button><button class="wide" data-a="bust" style="color:var(--red)">Bust</button><button class="wide" data-a="undo">Undo</button></div>`;
+  }
+  const vs=L.visits.slice(-8).reverse();
+  $('#log').innerHTML=vs.length?vs.map(v=>`<li><span>${esc(g.players[v.p].name)}${v.list?` <span class="mu">${v.list.map(dl).join(' ')}</span>`:''}</span><span class="n ${v.bust?'bust':v.out?'out':''}" style="font-size:18px">${v.bust?'Bust':v.out?'Checkout '+v.pts:v.pts} <span class="mu">→ ${v.bust?v.start:v.start-v.pts}</span></span></li>`).join(''):'<li class="mu">No darts yet this leg. Game on.</li>';
+  $('#mstats').innerHTML=statsTable(g);
+}
+
+function rOver(){
+  const g=G(),n=g.players.length;
+  $('#legInfo').textContent='Match over';
+  const lg=g.players.map((_,i)=>legsWon(g,i)),w=winner(g),s=stats(g,w);
+  $('#winT').textContent=n>1?`${g.players[w].name} wins`:'Leg done';
+  $('#winS').textContent=n===2?`${Math.max(...lg)}–${Math.min(...lg)} in legs · ${avg(s).toFixed(1)} average · checkout ${s.hiOut}`
+    :n>2?`Legs: ${g.players.map((p,i)=>`${p.name} ${lg[i]}`).join(', ')} · ${avg(s).toFixed(1)} average · checkout ${s.hiOut}`
+    :`${avg(s).toFixed(1)} average · best leg ${s.best} darts · checkout ${s.hiOut}`;
+  $('#ostats').innerHTML=statsTable(g);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,v=b.dataset.v,g=G();
+  switch(a){
+    case'start':LS.set('oche-cfg',S.cfg);newGame();break;
+    case'mode':S.cfg.mode=v;LS.set('oche-cfg',S.cfg);render();break;
+    case'k':if(g.darts.length)return toast('Finish or undo the darts first');if(g.entry.length<3&&!(g.entry===''&&v==='0'&&false)){g.entry=(g.entry+v).replace(/^0+(?=\d)/,'');render()}break;
+    case'del':g.entry=g.entry.slice(0,-1);render();break;
+    case'enter':if(!g.entry)return toast('Type the visit total, or tap No score');submitTotal(+g.entry);break;
+    case'q':g.entry='';submitTotal(+v);break;
+    case'bust':bustNow();break;
+    case'end':endVisit();render();break;
+    case'mod':g.mod=g.mod===+b.dataset.m?1:+b.dataset.m;render();break;
+    case'dart':{const n=+v;const m=n===25?+(b.dataset.fm):n===0?1:g.mod;addDart(m,n);render();break}
+    case'undo':undo();break;
+    case'mic':micClick();break;
+    case'mute':S.cfg.speak=!S.cfg.speak;LS.set('oche-cfg',S.cfg);if(!S.cfg.speak)try{speechSynthesis.cancel()}catch{};render();break;
+    case'fxX':$('#fx').hidden=true;break;
+    case'install':if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;render()})}break;
+    case'dlg':{$('#dlg').hidden=true;const cb=dlgCb;dlgCb=null;cb&&cb(+v);break}
+    case'dlgX':$('#dlg').hidden=true;dlgCb=null;break;
+    case'rematch':newGame(g.players.length>1?(g.first+1)%g.players.length:0);break;
+    case'quit':ask('End this match without saving?',['End'],()=>{S.game=null;S.screen='setup';render()});$('#dlgO').style.gridTemplateColumns='1fr';break;
+    case'setup':S.screen='setup';render();break;
+  }
+  if(a!=='quit')$('#dlgO').style.gridTemplateColumns='';
+});
+$('#say').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value.trim();e.target.value='';handleSpeech(v)}});
+const saveCfg=()=>{S.cfg=normCfg(S.cfg);LS.set('oche-cfg',S.cfg);rSetup()};
+const bindCfg=(id,k,f=x=>x.value)=>$('#'+id).addEventListener('input',e=>{S.cfg[k]=f(e.target);saveCfg()});
+bindCfg('me','me');bindCfg('np','np',x=>+x.value);bindCfg('dout','dout',x=>x.checked);bindCfg('legs','legs',x=>+x.value);bindCfg('first','first',x=>+x.value);bindCfg('speak','speak',x=>x.checked);
+for(let i=1;i<=3;i++)$('#n'+i).addEventListener('input',e=>{S.cfg.names[i-1]=e.target.value;saveCfg()});
+document.addEventListener('keydown',e=>{
+  if(S.screen!=='game'||e.target.tagName==='INPUT')return;
+  const g=G();
+  if(/^\d$/.test(e.key)&&S.cfg.mode==='total'&&!g.darts.length&&g.entry.length<3){g.entry+=e.key;render()}
+  else if(e.key==='Backspace'){g.entry?g.entry=g.entry.slice(0,-1):undo();render()}
+  else if(e.key==='Enter'&&g.entry)submitTotal(+g.entry);
+});
+
+/* ---------- boot ---------- */
+function start(d){
+  if(d&&d.screen&&d.cfg){S=d;S.cfg=normCfg(S.cfg);if(S.screen!=='setup'&&!S.game)S.screen='setup'}
+  render();
+}
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(S.screen==='setup')rSetup()});
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+start(LS.get('oche-state',null));
+}
+</script>
+</body>
+</html>
